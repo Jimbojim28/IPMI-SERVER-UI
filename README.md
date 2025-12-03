@@ -69,20 +69,8 @@ Clean and lightweight UI
 
 Clone or download this repository:
 
-
-
-
-Install backend requirements (depends on your setup):
-
-npm install
-# or
-pip install -r requirements.txt
-
-
 Run the backend:
 
-npm start
-# or
 python3 app.py
 
 🛠️ Configuration
