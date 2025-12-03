@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Server Control Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="ui-body">
+    <div class="ui-overlay"></div>
+
+    <main class="app-shell">
+        <header class="app-header">
+            <span class="app-title-pill">Control Hub • IPMI</span>
+            <h1>Server Control Panel</h1>
+            <p>Pick a target node and trigger a power or sensor action.</p>
+        </header>
+
+        <section class="panel panel-main">
+            <div class="panel-body">
+                <form method="POST" action="/action" class="form-grid">
+                    <div class="field">
+                        <label for="server_choice">Server</label>
+                        <select id="server_choice" name="server_choice" class="select">
+                            {% for server_name in server_names %}
+                            <option value="{{ server_name }}">{{ server_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="action_choice">Action</label>
+                        <select id="action_choice" name="action_choice" class="select">
+                            <option value="1">Show Server Status</option>
+                            <option value="2">Power On Server</option>
+                            <option value="3">Power Off Server</option>
+                            <option value="4">Check Sensors</option>
+                        </select>
+                    </div>
+
+                    <div class="actions">
+                        <button type="submit" class="btn primary">Execute</button>
+                        <button type="button" id="ipmi_link" class="btn ghost">
+                            Open HTML5 IPMI
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <span class="status-pill">Panel Online</span>
+            <span class="hint">HTML5 IPMI opens in a new tab for the selected host.</span>
+        </footer>
+    </main>
+
+    <script>
+        const ipmiUrlMap = {
+            "Proxmox R820": "https://XXX.XXX.XXX.XXX",
+            "vCenter R520": "https://XXX.XXX.XXX.XXX",
+            "Vyos": "http://XXX.XXX.XXX.XXX",
+            "Veeam": "http://XXX.XXX.XXX.XXX",
+            "UnraidSM": "https://XXX.XXX.XXX.XXX"
+        };
+
+        document.getElementById("ipmi_link").addEventListener("click", function () {
+            const serverChoice = document.getElementById("server_choice").value;
+            const ipmiUrl = ipmiUrlMap[serverChoice];
+            if (ipmiUrl) {
+                window.open(ipmiUrl, "_blank");
+            } else {
+                alert("HTML5 IPMI URL not available for the selected server.");
+            }
+        });
+    </script>
+</body>
+</html>

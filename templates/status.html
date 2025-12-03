@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Server Status • {{ server_name }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="ui-body">
+    <div class="ui-overlay"></div>
+
+    <main class="app-shell">
+        <header class="app-header">
+            <span class="app-title-pill">Status • IPMI</span>
+            <h1>{{ server_name }}</h1>
+            <p>Current chassis status, sensor list, and live sensor readings.</p>
+        </header>
+
+        <section class="log-layout">
+            <!-- Left column: status + sensor list -->
+            <div class="log-block">
+                <div class="log-block-header">
+                    <div class="status-meta">
+                        <span class="status-chip">Chassis Status</span>
+                        <span>Status Output</span>
+                    </div>
+                </div>
+                <pre class="log-output">{{ status_output }}</pre>
+            </div>
+
+            <div class="log-block">
+                <div class="log-block-header">
+                    <div class="status-meta">
+                        <span class="status-chip">Sensor Inventory</span>
+                        <span>Available Sensors</span>
+                    </div>
+                </div>
+                <pre class="log-output">{{ sensor_list }}</pre>
+            </div>
+        </section>
+
+        <!-- Live sensor readings block -->
+        <section class="panel mt-lg">
+            <div class="panel-header">
+                Live Sensor Readings
+            </div>
+            <div class="panel-body">
+                <div id="sensor_readings_container">
+                    {% if sensor_readings %}
+                    <h2 class="log-block-title">Latest Values</h2>
+                    <pre class="log-output">{{ sensor_readings }}</pre>
+                    {% else %}
+                    <h2 class="log-block-title">Latest Values</h2>
+                    <pre class="log-output">Loading sensor readings...</pre>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <footer class="app-footer mt-lg">
+            <div class="center-row">
+                <a class="link-button" id="return_link" href="{{ url_for('server_status') }}">
+                    ⟵ Back to Server Selection
+                </a>
+            </div>
+            <span class="hint">Sensor refresh is handled automatically every few seconds.</span>
+        </footer>
+    </main>
+
+    <!-- Auto-refresh JS (note: requires a /get_sensor_readings route to be implemented) -->
+    <script>
+        function fetchSensorReadings() {
+            fetch('/get_sensor_readings', {
+                method: 'POST',
+                body: JSON.stringify({ server_choice: '{{ server_name }}' }),
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                const sensorReadingsContainer = document.getElementById('sensor_readings_container');
+                if (!sensorReadingsContainer) return;
+
+                if (data.sensor_readings) {
+                    sensorReadingsContainer.innerHTML =
+                        '<h2 class="log-block-title">Latest Values</h2>' +
+                        '<pre class="log-output">' + data.sensor_readings + '</pre>';
+                } else {
+                    sensorReadingsContainer.innerHTML =
+                        '<h2 class="log-block-title">Latest Values</h2>' +
+                        '<pre class="log-output">No sensor readings available.</pre>';
+                }
+            })
+            .catch(error => console.error('Error fetching sensor readings:', error));
+        }
+
+        // Poll every 3 seconds
+        setInterval(fetchSensorReadings, 3000);
+        fetchSensorReadings();
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Loading Control Panel…</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script>
+        // Redirect to the main server selection after a short delay
+        setTimeout(function () {
+            window.location.href = "{{ url_for('server_status') }}";
+        }, 1500);
+    </script>
+</head>
+<body class="ui-body">
+    <div class="ui-overlay"></div>
+
+    <main class="app-shell loading-screen">
+        <div class="loading-inner">
+            <div class="loading-pulse"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-title">Initializing Panel</div>
+            <p class="loading-subtitle">
+                Negotiating link with IPMI interfaces&hellip;
+            </p>
+        </div>
+    </main>
+</body>
+</html>
